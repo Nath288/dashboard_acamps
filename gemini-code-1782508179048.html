@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Inteligência Evangelizadora</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --accent-color: #e74c3c;
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+            --text-color: #333333;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        /* Cabeçalho */
+        .header {
+            grid-column: 1 / -1;
+            background: var(--primary-color);
+            color: white;
+            padding: 30px 20px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        /* Resumo de Dados (KPIs) */
+        .kpi-container {
+            grid-column: 1 / -1;
+            display: flex;
+            gap: 20px;
+        }
+
+        .kpi-card {
+            flex: 1;
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            border-bottom: 4px solid var(--secondary-color);
+        }
+
+        .kpi-card h3 {
+            font-size: 1rem;
+            color: #7f8c8d;
+            text-transform: uppercase;
+        }
+
+        .kpi-card .number {
+            font-size: 3rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-top: 10px;
+        }
+
+        /* Paineis de Inserção e Listagem */
+        .panel {
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .panel h2 {
+            margin-bottom: 20px;
+            color: var(--primary-color);
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 1rem;
+            outline: none;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--secondary-color);
+        }
+
+        button {
+            padding: 12px 20px;
+            background: var(--secondary-color);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            transition: background 0.3s ease;
+        }
+
+        button:hover {
+            background: #2980b9;
+        }
+
+        .btn-servo {
+            background: var(--primary-color);
+        }
+
+        .btn-servo:hover {
+            background: #1a252f;
+        }
+
+        /* Listas */
+        ul {
+            list-style-type: none;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        li {
+            background: #fdfdfd;
+            padding: 15px;
+            border: 1px solid #eee;
+            margin-bottom: 10px;
+            border-radius: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .delete-btn {
+            background: #e74c3c;
+            padding: 6px 12px;
+            font-size: 0.8rem;
+        }
+
+        .delete-btn:hover {
+            background: #c0392b;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Responsividade */
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+            .kpi-container {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Cabeçalho -->
+        <header class="header">
+            <h1>Inteligência Evangelizadora</h1>
+            <p>Acompanhamento Estratégico de Vidas e Lideranças</p>
+        </header>
+
+        <!-- Resumo -->
+        <div class="kpi-container">
+            <div class="kpi-card">
+                <h3>Total de Participantes</h3>
+                <div class="number" id="total-participantes">0</div>
+            </div>
+            <div class="kpi-card" style="border-bottom-color: var(--primary-color);">
+                <h3>Total de Servos de Cenáculo</h3>
+                <div class="number" id="total-servos">0</div>
+            </div>
+        </div>
+
+        <!-- Painel de Participantes -->
+        <div class="panel">
+            <h2>Novos Participantes</h2>
+            <div class="input-group">
+                <input type="text" id="input-participante" placeholder="Nome do participante..." onkeypress="handleKeyPress(event, 'participante')">
+                <button onclick="adicionarPessoa('participante')">Adicionar</button>
+            </div>
+            <ul id="lista-participantes"></ul>
+        </div>
+
+        <!-- Painel de Servos -->
+        <div class="panel">
+            <h2>Servos de Cenáculo</h2>
+            <div class="input-group">
+                <input type="text" id="input-servo" placeholder="Nome do servo..." onkeypress="handleKeyPress(event, 'servo')">
+                <button class="btn-servo" onclick="adicionarPessoa('servo')">Adicionar</button>
+            </div>
+            <ul id="lista-servos"></ul>
+        </div>
+    </div>
+
+    <script>
+        // Estrutura de dados inicial preenchida com a planilha de inscrições
+        let dados = {
+            participantes: [
+                "Adriel Moura Simão - (84) 99173-6017",
+                "Alice Vitória da Silva - +55 (84) 99981-3853",
+                "AUREA STELA DA SILVA FRANÇA - +55 (84) 99707-2459",
+                "Beatriz Furtado de Oliveira (apadrinhamento) - (84) 99679-7245",
+                "Cecília Lucena Ramos dos Santos - +55 (84) 92170-7161",
+                "Dianna Beatriz Ananias da Silva - +55 (84) 99936-5815",
+                "Diego Marcelo Lima de Oliveira - +55 (84) 99828-4886",
+                "Filipe Magno Rêgo de Freitas - +55 (84) 99993-0906",
+                "Gabriela Lossio Lima Maia - +55 (84) 99991-5572",
+                "Gianna Maria Pinheiro da Silva - (84) 98789-5510",
+                "Guilherme de Oliveira Calixto - +55 (84) 98631-8516",
+                "HELOA CECILIA SANTOS BEZERRA - +55 (84) 99966-9180",
+                "Heloisa Leão Oliveira De Andrade Silva - +55 (84) 91463-924",
+                "Hiago Cristiano Silva (apadrinhamento) - (84) 99146-5676",
+                "Isabella Furtado de Oliveira (apadrinhamento) - (84) 99668-3357",
+                "João Victor Emerenciano Mendonça - +55 (84) 99188-9127",
+                "Julia Souza de Medeiros - +55 (84) 99612-9267",
+                "khlyviana maria de lima silva - +55 (84) 87258-539",
+                "Lara da Rocha Morais - +55 (84) 99900-6947",
+                "Laryssa Grazielly Calisto da Silva Alves - +55 (84) 98867-7049",
+                "Letícia Gomes da Silva - (84) 99626-8440",
+                "Letícia Gomes da Silva - (84) 99626-8440",
+                "Leticia Vitória Rodrigues Gomes de Lima - +55 (84) 99103-6383",
+                "Lucas Bacalhau Silva - +55 (84) 99034-469",
+                "Lucas Santa Fé de Aguiar - (84) 98780-0001",
+                "Lucas Victor de Souza Paula - +55 (84) 99640-2017",
+                "Lucas Vinícius Pereira silva - (00) 00000-0000",
+                "Lucas Vinícius Pereira silva (apadrinhamento) - (00) 00000-0000",
+                "Luiz Gabriel Avelino de Farias - +55 (84) 98758-1397",
+                "Marcus Túlio Cardoso Bezerra - +55 (84) 99947-2513",
+                "Maria Clara de Sousa - +55 (84) 99129-7996",
+                "maria Eduarda Rocha Lopes - +55 (84) 99625-0485",
+                "Maria Eduarda santos da Silva - (84) 99692-4238",
+                "Maria Eduarda santos da Silva (apadrinhamento) - (84) 99692-4238",
+                "Maria Vitória Ferreira de Albuquerque - (84) 99689-2584",
+                "Mateus Gomes Nelo - (84) 99483-8303",
+                "Miguel Eduardo Soares de Oliveira - +55 (84) 99458-5185",
+                "Miguel Zotarelli Ferreira Tanese - +55 (84) 99101-0334",
+                "Niltomar da Silva Santos (apadrinhamento) - (84) 99401-6280",
+                "Raul Gabriel Da Cruz Soares Moreira da Silva - +55 (84) 99900-3917",
+                "Rebecca Araujo Dantas - +55 (84) 99453-8552",
+                "Rian Felipe de Oliveira Silva - +55 (84) 99168-7898",
+                "sophya camilly Lucas da Silva (apadrinhamento) - (84) 99412-6167",
+                "Vinicius Varela da Silva - (84) 99147-2244",
+                "Vinicius Varela da Silva (apadrinhamento) - (84) 99147-2244",
+                "Yan Cássio de Souza Barbalho - +55 (84) 99132-9938"
+            ],
+            servos: []
+        };
+
+        // Função para adicionar pessoa
+        function adicionarPessoa(tipo) {
+            const inputElement = document.getElementById(`input-${tipo}`);
+            const nome = inputElement.value.trim();
+
+            if (nome === "") {
+                alert("Por favor, digite um nome válido.");
+                return;
+            }
+
+            // Adiciona ao array correspondente
+            if (tipo === 'participante') {
+                dados.participantes.push(nome);
+            } else {
+                dados.servos.push(nome);
+            }
+
+            inputElement.value = ""; // Limpa o campo
+            atualizarInterface();
+        }
+
+        // Função para deletar pessoa
+        function deletarPessoa(tipo, index) {
+            if (tipo === 'participante') {
+                dados.participantes.splice(index, 1);
+            } else {
+                dados.servos.splice(index, 1);
+            }
+            atualizarInterface();
+        }
+
+        // Permite adicionar pressionando "Enter"
+        function handleKeyPress(event, tipo) {
+            if (event.key === "Enter") {
+                adicionarPessoa(tipo);
+            }
+        }
+
+        // Atualiza a tela com os dados das listas
+        function atualizarInterface() {
+            // Atualiza contadores
+            document.getElementById('total-participantes').innerText = dados.participantes.length;
+            document.getElementById('total-servos').innerText = dados.servos.length;
+
+            // Atualiza lista de participantes
+            const listaParticipantes = document.getElementById('lista-participantes');
+            listaParticipantes.innerHTML = "";
+            dados.participantes.forEach((nome, index) => {
+                const li = document.createElement('li');
+                li.innerHTML = `
+                    <span>${nome}</span>
+                    <button class="delete-btn" onclick="deletarPessoa('participante', ${index})">Remover</button>
+                `;
+                listaParticipantes.appendChild(li);
+            });
+
+            // Atualiza lista de servos
+            const listaServos = document.getElementById('lista-servos');
+            listaServos.innerHTML = "";
+            dados.servos.forEach((nome, index) => {
+                const li = document.createElement('li');
+                li.innerHTML = `
+                    <span>${nome}</span>
+                    <button class="delete-btn" onclick="deletarPessoa('servo', ${index})">Remover</button>
+                `;
+                listaServos.appendChild(li);
+            });
+        }
+
+        // Garante que a interface carregue os dados ao abrir a página
+        window.onload = atualizarInterface;
+    </script>
+</body>
+</html>
